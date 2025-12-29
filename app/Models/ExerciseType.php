@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ExerciseType extends Model
+{
+    protected $fillable = ['name'];
+
+    public function trainingExercises()
+    {
+        return $this->hasMany(TrainingExercise::class);
+    }
+}
