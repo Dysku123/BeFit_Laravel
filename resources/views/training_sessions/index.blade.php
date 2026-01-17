@@ -3,7 +3,9 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>📅 Moje sesje treningowe</h1>
-        <a href="{{ route('training-sessions.create') }}" class="btn btn-success">+ Nowy trening</a>
+        <a href="{{ route('training-sessions.create') }}" class="btn btn-success">
+            + Nowy trening
+        </a>
     </div>
 
     <div class="card shadow-sm">
@@ -13,33 +15,43 @@
                     <thead class="table-dark">
                         <tr>
                             <th>Data treningu</th>
-                            <th>Akcje</th>
+                            <th class="text-end">Akcje</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($trainingSessions as $session)
                             <tr>
                                 <td>
-                                    <strong>{{ $session->date }}</strong>
+                                    <span class="fs-5 fw-bold">
+                                        {{ \Carbon\Carbon::parse($session->date)->format('Y-m-d') }}
+                                    </span>
                                 </td>
-                                <td>
-                                    <a href="{{ route('training-sessions.show', $session->id) }}" class="btn btn-sm btn-info text-white me-2">👁️ Szczegóły</a>
-                                    <a href="{{ route('training-sessions.edit', $session->id) }}" class="btn btn-sm btn-warning me-2">✏️ Edytuj</a>
+                                <td class="text-end">
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ route('training-sessions.show', $session->id) }}" class="btn btn-sm btn-outline-primary">
+                                            👁️ Szczegóły
+                                        </a>
+                                        <a href="{{ route('training-sessions.edit', $session->id) }}" class="btn btn-sm btn-outline-warning">
+                                            ✏️ Edytuj
+                                        </a>
 
-                                    <form action="{{ route('training-sessions.destroy', $session->id) }}" method="POST" style="display:inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Czy na pewno chcesz usunąć ten trening?')">🗑️ Usuń</button>
-                                    </form>
+                                        <form action="{{ route('training-sessions.destroy', $session->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Czy na pewno chcesz usunąć ten trening?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                🗑️ Usuń
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             @else
-                <div class="text-center py-4">
-                    <p class="text-muted">Nie masz jeszcze żadnych treningów.</p>
-                    <a href="{{ route('training-sessions.create') }}" class="btn btn-primary">Dodaj pierwszy trening</a>
+                <div class="text-center py-5">
+                    <h4 class="text-muted mb-3">Nie masz jeszcze żadnych treningów.</h4>
+                    <a href="{{ route('training-sessions.create') }}" class="btn btn-primary btn-lg">Dodaj pierwszy trening</a>
                 </div>
             @endif
         </div>

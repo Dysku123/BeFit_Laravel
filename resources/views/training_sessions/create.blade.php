@@ -1,10 +1,27 @@
-<h1>Dodaj nową sesję treningową</h1>
+@extends('layout')
 
-<form action="{{ route('training-sessions.store') }}" method="POST">
-    @csrf
+@section('content')
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Rozpocznij nowy trening</h2>
 
-    <label>Data treningu:</label>
-    <input type="date" name="date" required>
+                    <form action="{{ route('training-sessions.store') }}" method="POST">
+                        @csrf
 
-    <button type="submit">Utwórz sesję</button>
-</form>
+                        <div class="mb-3">
+                            <label for="date" class="form-label">Data treningu:</label>
+                            <input type="date" class="form-control" name="date" id="date" value="{{ date('Y-m-d') }}" required>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Stwórz sesję</button>
+                            <a href="{{ route('training-sessions.index') }}" class="btn btn-outline-secondary">Anuluj</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

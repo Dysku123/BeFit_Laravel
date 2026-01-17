@@ -1,88 +1,69 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Szczegóły treningu</title>
-</head>
-<body>
+@extends('layout')
 
-    <h1>Trening z dnia: {{ $trainingsession->date }}</h1>
-    <a href="{{ route('training-sessions.index') }}">← Wróć do listy</a>
+@section('content')
 
-    <hr>
-
-    <div>
-        <h3>Statystyki treningu:</h3>
-        <p>Łączny przerzucony ciężar (Volume): <strong>{{ $trainingsession->getTotalVolume() }} kg</strong></p>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            Trening:
+            <span class="text-primary">{{ \Carbon\Carbon::parse($trainingsession->date)->format('Y-m-d') }}</span>
+        </h1>
+        <a href="{{ route('training-sessions.index') }}" class="btn btn-outline-secondary">← Wróć do listy</a>
     </div>
 
-    <hr>
+    <div class="card mb-4 shadow-sm bg-light">
+        <div class="card-body">
+            <h5 class="card-title text-muted">Podsumowanie sesji</h5>
+            <p class="card-text fs-5">
+                Łączny przerzucony ciężar (Volume): <strong>{{ $trainingsession->getTotalVolume() }} kg</strong> 🏋️‍♂️
+            </p>
+        </div>
+    </div>
 
-    <h3>Wykonane ćwiczenia:</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Wykonane ćwiczenia</h3>
+
+        <a href="{{ route('training-exercises.create', ['training_session_id' => $trainingsession->id]) }}" class="btn btn-success">
+            + Dodaj ćwiczenie
+        </a>
+    </div>
 
     @if($trainingsession->trainingExercises->count() > 0)
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Ćwiczenie</th>
-                    <th>Powtórzenia</th>
-                    <th>Ciężar (kg)</th>
-                    <th>Akcje</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($trainingsession->trainingExercises as $exercise)
-                    <tr>
-                        <td>{{ $exercise->exerciseType->name }}</td>
-                        <td>{{ $exercise->reps }}</td>
-                        <td>{{ $exercise->weight ?? '-' }}</td>
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">Ćwiczenie</th>
+                            <th>Powtórzenia</th>
+                            <th>Ciężar (kg)</th>
+                            <th class="text-end pe-4">Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($trainingsession->trainingExercises as $exercise)
+                            <tr>
+                                <td class="ps-4 fw-bold">{{ $exercise->exerciseType->name }}</td>
+                                <td>{{ $exercise->reps }}</td>
+                                <td>{{ $exercise->weight ?? '-' }}</td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ route('training-exercises.edit', $exercise->id) }}" class="btn btn-sm btn-outline-primary me-2">✏️ Edytuj</a>
 
-                        <td>
-                            <a href="{{ route('training-exercises.edit', $exercise->id) }}" style="margin-right: 10px; text-decoration: none;">✏️ Edytuj</a>
-
-                            <form action="{{ route('training-exercises.destroy', $exercise->id) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" onclick="return confirm('Na pewno chcesz usunąć to ćwiczenie?')">Usuń</button>
-                            </form>
-                        </td>
-
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+                                    <form action="{{ route('training-exercises.destroy', $exercise->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Na pewno usunąć to ćwiczenie?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Usuń</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
     @else
-        <p>Brak ćwiczeń w tej sesji.</p>
+        <div class="alert alert-info shadow-sm">
+            To była luźna sesja? Brak zapisanych ćwiczeń. Kliknij zielony przycisk, aby dodać pierwsze!
+        </div>
     @endif
 
-    <hr>
-
-    <h3>Dodaj ćwiczenie:</h3>
-
-    <form action="{{ route('training-sessions.exercises.store', $trainingsession->id) }}" method="POST">
-        @csrf
-
-        <label>Wybierz ćwiczenie:</label>
-        <select name="exercise_type_id" required>
-            @foreach($exerciseTypes as $type)
-                <option value="{{ $type->id }}">{{ $type->name }}</option>
-            @endforeach
-        </select>
-
-        <br><br>
-
-        <label>Powtórzenia:</label>
-        <input type="number" name="reps" required placeholder="np. 12">
-
-        <br><br>
-
-        <label>Ciężar (opcjonalnie):</label>
-        <input type="number" step="0.5" name="weight" placeholder="np. 20.5">
-
-        <br><br>
-
-        <button type="submit">Dodaj do treningu</button>
-    </form>
-
-</body>
-</html>
+@endsection

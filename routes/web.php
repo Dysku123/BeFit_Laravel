@@ -27,6 +27,7 @@ Route::post('/training-sessions/{id}/exercises', [TrainingSessionController::cla
 Route::delete('/training-exercises/{id}', [TrainingSessionController::class, 'destroyExercise'])->name('training-exercises.destroy');
 Route::get('/training-exercises/{id}/edit', [TrainingSessionController::class, 'editExercise'])->name('training-exercises.edit');
 Route::put('/training-exercises/{id}', [TrainingSessionController::class, 'updateExercise'])->name('training-exercises.update');
+Route::get('/training-sessions/{training_session_id}/exercises/create', [TrainingSessionController::class, 'createExercise'])->name('training-exercises.create');
 
 
 

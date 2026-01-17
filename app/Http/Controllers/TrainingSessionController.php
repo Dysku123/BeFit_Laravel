@@ -13,11 +13,12 @@ class TrainingSessionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+   public function index()
     {
-        $sessions = TrainingSession::where('user_id', Auth::id())->get();
-
-        return view('training_sessions.index',['sessions'=>$sessions]);
+        $trainingSessions = TrainingSession::where('user_id', Auth::id())
+                                           ->orderBy('date', 'desc')
+                                           ->get();
+        return view('training_sessions.index', ['trainingSessions' => $trainingSessions]);
     }
 
     /**
@@ -156,5 +157,16 @@ class TrainingSessionController extends Controller
         $exercise->update($validated);
 
         return redirect()->route('training-sessions.show', $exercise->training_session_id);
+    }
+
+    public function createExercise($training_session_id)
+    {
+        $trainingSession = TrainingSession::where('user_id', Auth::id())->findOrFail($training_session_id);
+        $exerciseTypes = ExerciseType::all();
+
+        return view('training_exercises.create', [
+            'trainingSession' => $trainingSession,
+            'exerciseTypes' => $exerciseTypes
+        ]);
     }
 }

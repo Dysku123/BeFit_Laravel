@@ -28,7 +28,8 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
+        if ($request->user()->isDirty('email')) {//When you want to know if the model has been edited since it was queried from the database, or isn't saved at all, then you use the ->isDirty() function.
+
             $request->user()->email_verified_at = null;
         }
 
